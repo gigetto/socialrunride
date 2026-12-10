@@ -4,7 +4,7 @@
     @guest
         <section class="mb-6 rounded-3xl bg-gradient-to-br from-teal-700 to-emerald-600 p-6 text-white sm:p-10">
             <h1 class="text-2xl font-bold sm:text-4xl">Run and ride together.</h1>
-            <p class="mt-2 max-w-xl text-teal-50">Organise social runs and rides, share the route, and see who’s coming. Find public meet-ups near you.</p>
+            <p class="mt-2 max-w-xl text-teal-50">Organise social runs and rides with your tribe, share the route, and see who’s coming. Find public meet-ups near you.</p>
             <div class="mt-5 flex flex-wrap gap-3">
                 <a href="{{ route('register') }}" class="rounded-xl bg-white px-4 py-2.5 font-semibold text-teal-800">Create an account</a>
                 <a href="{{ route('login') }}" class="rounded-xl border border-white/40 px-4 py-2.5 font-semibold">Sign in</a>

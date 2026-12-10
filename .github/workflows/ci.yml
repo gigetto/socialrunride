@@ -52,8 +52,8 @@ jobs:
       - name: Zip release
         run: |
           rm -rf node_modules tests .github
-          zip -qr ../socialrunride-release.zip . -x '.git/*' '.env' 'database/database.sqlite'
+          zip -qr ../tribo-release.zip . -x '.git/*' '.env' 'database/database.sqlite'
       - uses: actions/upload-artifact@v4
         with:
-          name: socialrunride-release
-          path: ../socialrunride-release.zip
+          name: tribo-release
+          path: ../tribo-release.zip

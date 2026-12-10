@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f766e">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <meta property="og:site_name" content="{{ config('app.name') }}">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     @stack('meta')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -12,8 +14,8 @@
     <header class="sticky top-0 z-[1100] border-b border-stone-200 bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
             <a href="{{ route('feed') }}" class="flex items-center gap-2 font-semibold tracking-tight">
-                <span class="grid size-8 place-items-center rounded-lg bg-teal-700 text-white">SR</span>
-                <span class="hidden sm:inline">{{ config('app.name') }}</span>
+                <span class="grid size-8 place-items-center rounded-lg bg-teal-700 text-lg font-bold text-white">T</span>
+                <span class="text-lg">{{ config('app.name') }}</span>
             </a>
             <nav class="ml-auto flex items-center gap-2 text-sm">
                 @auth

@@ -1,6 +1,6 @@
-# SocialRunRide
+# Tribo
 
-Organise social runs and rides with friends: create an event with a GPX route, share the link, see who's coming, and find public meet-ups near you.
+**[jointribo.com](https://jointribo.com)** · Organise social runs and rides with friends: create an event with a GPX route, share the link, see who's coming, and find public meet-ups near you.
 
 ## Stack
 
@@ -38,34 +38,70 @@ Run the tests with `php artisan test`.
 
 ## Email
 
-Any SMTP provider works; set `MAIL_*` in `.env`. Suggested: **[Resend](https://resend.com)** (free tier ~3,000 emails/month) using its SMTP settings, shown commented out in `.env.example`. Namecheap Private Email or another SMTP service also works with no code changes.
+Any SMTP provider works; set `MAIL_*` in `.env`. Two options:
+
+- **[Resend](https://resend.com)** (recommended for deliverability; free tier ~3,000 emails/month). Add `jointribo.com` as a sending domain in Resend, add the DNS records it gives you in Namecheap, then use the Resend SMTP settings shown commented out in `.env.example`.
+- **The mailbox that comes with Stellar hosting**. Create `hello@jointribo.com` in cPanel → *Email Accounts*, then use `MAIL_HOST=mail.jointribo.com`, `MAIL_PORT=465`, `MAIL_SCHEME=smtps` and that mailbox's login. Free, but shared-hosting IPs are more likely to land in spam.
 
 ## Google sign-in
 
 1. In Google Cloud Console create an OAuth client (type: Web application).
-2. Authorised redirect URI: `https://your-domain/auth/google/callback`.
+2. Authorised JavaScript origin: `https://jointribo.com`. Authorised redirect URI: `https://jointribo.com/auth/google/callback`.
 3. Put the ID and secret in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`. The Google button appears only when both are set.
 
-## Deploying to Namecheap shared hosting (cPanel)
+## Deploying to jointribo.com (Namecheap Stellar, cPanel)
 
 1. **PHP version**: cPanel → *Select PHP Version* → 8.3 or newer. Make sure `pdo_mysql`, `mbstring`, `fileinfo`, `xml`, `openssl` are ticked.
-2. **Database**: cPanel → *MySQL Databases* → create a database and user, give the user all privileges.
-3. **Upload the code** into a folder *outside* `public_html`, e.g. `~/socialrunride`. Either:
-   - download the `socialrunride-release` zip from the latest GitHub Actions run on `main` (already contains `vendor/` and built assets) and extract it with File Manager, or
-   - use cPanel *Git Version Control* plus SSH to run `composer install --no-dev` and upload `public/build` yourself.
-4. **Point the domain at `public/`**: for an addon domain or subdomain, set its document root to `socialrunride/public`. For the main domain, replace `public_html` with a symlink over SSH:
-   `mv ~/public_html ~/public_html.bak && ln -s ~/socialrunride/public ~/public_html`.
-5. **Configure** `~/socialrunride/.env` (copy `.env.example`): `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain`, `DB_CONNECTION=mysql` with the DB details, mail settings, Google keys. Then over SSH:
+2. **Database**: cPanel → *MySQL Databases* → create a database and user (cPanel prefixes both with your account name), give the user all privileges.
+3. **Upload the code** into a folder *outside* `public_html`, i.e. `~/tribo`. Either:
+   - download the `tribo-release` zip from the latest GitHub Actions run on `main` (already contains `vendor/` and built assets), upload it with cPanel *File Manager* and extract it into `~/tribo`, or
+   - use cPanel *Git Version Control* plus a terminal to run `composer install --no-dev` and upload `public/build` yourself.
+4. **Point jointribo.com at `~/tribo/public`**: it is the main domain, so its web root is `public_html`. Open cPanel → *Terminal* (or SSH) and run:
+   `mv ~/public_html ~/public_html.bak && ln -s ~/tribo/public ~/public_html`
+   If Terminal isn't shown in cPanel, ask Namecheap support to enable shell access for the account.
+5. **Configure** `~/tribo/.env` (copy `.env.example`):
+   ```
+   APP_NAME=Tribo
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://jointribo.com
+   DB_CONNECTION=mysql
+   DB_HOST=localhost
+   DB_DATABASE=cpaneluser_tribo
+   DB_USERNAME=cpaneluser_tribo
+   DB_PASSWORD=...
+   ```
+   plus the mail settings and Google keys. Then in the terminal:
    ```bash
+   cd ~/tribo
    php artisan key:generate
    php artisan migrate --force
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
-6. **HTTPS**: enable the free SSL in cPanel (*SSL/TLS Status* / AutoSSL).
-7. **Cron** (optional now, needed later for reminders): cPanel → *Cron Jobs*, every minute:
-   `cd ~/socialrunride && php artisan schedule:run >> /dev/null 2>&1`
+6. **HTTPS**: cPanel → *SSL/TLS Status* → run AutoSSL for `jointribo.com` and `www.jointribo.com` (free certificate).
+7. **Cron** (needed later for reminders): cPanel → *Cron Jobs*, every minute:
+   `cd ~/tribo && php artisan schedule:run >> /dev/null 2>&1`
 
-Uploaded GPX files live in `storage/app/private/gpx` and are included in cPanel backups.
+Uploaded GPX files live in `~/tribo/storage/app/private/gpx`.
+
+### Backups on the base Stellar plan
+
+The base Stellar plan only gets Namecheap's own server backups, "ideally twice a week, though not guaranteed", and doesn't include the AutoBackup tool that Stellar Plus/Business have. Until that changes, add your own nightly backup:
+
+1. Create `~/backups` in File Manager.
+2. Create `~/.my.cnf` with permissions 600 containing:
+   ```
+   [mysqldump]
+   user=cpaneluser_tribo
+   password=...
+   ```
+3. Add a daily cron job (cPanel → *Cron Jobs*, once per day). It keeps one copy per weekday, so a week of history:
+   ```
+   mysqldump cpaneluser_tribo | gzip > ~/backups/db-$(date +\%a).sql.gz && tar -czf ~/backups/gpx-$(date +\%a).tgz -C ~/tribo/storage/app/private gpx
+   ```
+4. Every so often, download a copy from `~/backups` (or cPanel → *Backup* → download a full account backup) so there's one off the server too.
+
+Other base-plan limits worth knowing: 3 websites, 20 GB disk and 300,000 files. That's plenty for Tribo for a long time; GPX files are small (~100 KB each).
 
 ## Map tiles
 
