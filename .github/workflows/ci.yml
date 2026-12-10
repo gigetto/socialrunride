@@ -49,11 +49,14 @@ jobs:
           cache: npm
       - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
       - run: npm ci && npm run build
-      - name: Zip release
+      - name: Stage release files
         run: |
-          rm -rf node_modules tests .github
-          zip -qr ../tribo-release.zip . -x '.git/*' '.env' 'database/database.sqlite'
+          mkdir -p "$RUNNER_TEMP/tribo"
+          tar --exclude=./.git --exclude=./node_modules --exclude=./tests --exclude=./.github \
+              --exclude=./.env --exclude=./database/database.sqlite -cf - . | tar -xf - -C "$RUNNER_TEMP/tribo"
+      # The artifact download is itself the zip to upload to cPanel.
       - uses: actions/upload-artifact@v4
         with:
           name: tribo-release
-          path: ../tribo-release.zip
+          path: ${{ runner.temp }}/tribo
+          include-hidden-files: true
