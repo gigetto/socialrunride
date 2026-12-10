@@ -54,7 +54,7 @@ Any SMTP provider works; set `MAIL_*` in `.env`. Two options:
 1. **PHP version**: cPanel → *Select PHP Version* → 8.3 or newer. Make sure `pdo_mysql`, `mbstring`, `fileinfo`, `xml`, `openssl` are ticked.
 2. **Database**: cPanel → *MySQL Databases* → create a database and user (cPanel prefixes both with your account name), give the user all privileges.
 3. **Upload the code** into a folder *outside* `public_html`, i.e. `~/tribo`. Either:
-   - download the `tribo-release` zip from the latest GitHub Actions run on `main` (already contains `vendor/` and built assets), upload it with cPanel *File Manager* and extract it into `~/tribo`, or
+   - download the `tribo-release` artifact from the latest GitHub Actions run on `main` (a zip that already contains `vendor/` and built assets), upload that zip as-is with cPanel *File Manager* and extract it inside `~/tribo`, or
    - use cPanel *Git Version Control* plus a terminal to run `composer install --no-dev` and upload `public/build` yourself.
 4. **Point jointribo.com at `~/tribo/public`**: it is the main domain, so its web root is `public_html`. Open cPanel → *Terminal* (or SSH) and run:
    `mv ~/public_html ~/public_html.bak && ln -s ~/tribo/public ~/public_html`
